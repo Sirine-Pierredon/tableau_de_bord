@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<!-- saved from url=(0076)file:///C:/Users/Sirine/Downloads/Analyse_clients_Abbaye_de_Pierredon_1.html -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abbaye de Pierredon — Analyse clients</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./index_files/css2" rel="stylesheet">
+<script src="./index_files/xlsx.full.min.js.téléchargement"></script>
+<style>
+:root{
+  --bordeaux:#5A1A2B; --bordeaux-deep:#40121F; --gold:#B08A3E; --gold-soft:#C9A867;
+  --ink:#221E1B; --muted:#7A7268; --olive:#6E7355;
+  --bg:#F1EFE9; --card:#FBFAF6; --line:#E4DDCE; --line-soft:#EDE7DA;
+  --pos:#4E6B3E; --neg:#A23320;
+  --c-perdu:#A23320; --c-nouv:#4E6B3E; --c-cro:#B0781E; --c-bai:#C2703B; --c-sta:#8A8578;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5;
+  font-feature-settings:"tnum" 0;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:600;margin:0}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* Masthead */
+header.mast{background:linear-gradient(180deg,var(--bordeaux) 0%,var(--bordeaux-deep) 100%);color:#F5EFE4;
+  border-bottom:2px solid var(--gold);}
+.mast .wrap{padding:34px 22px 30px}
+.eyebrow{font-family:Inter;font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;
+  color:var(--gold-soft);font-weight:600;margin-bottom:12px}
+.mast h1{font-size:clamp(30px,5vw,46px);line-height:1.02;color:#F7F1E6;font-weight:700;letter-spacing:.01em}
+.mast .sub{margin-top:12px;color:#E4D3C4;font-size:14px;max-width:640px}
+.mast .rule{height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:22px 0 0;opacity:.7}
+
+/* Upload */
+.stage{padding:40px 0 60px}
+.intro{color:var(--muted);font-size:14.5px;max-width:680px;margin:0 0 26px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:680px){.drops{grid-template-columns:1fr}}
+.drop{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:26px 22px;
+  cursor:pointer;transition:.18s;position:relative;text-align:left}
+.drop:hover{border-color:var(--gold);background:#fff}
+.drop.over{border-color:var(--gold);background:#FBF6EC;border-style:solid}
+.drop.done{border-style:solid;border-color:var(--olive);background:#F5F7EF}
+.drop .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.drop .t{font-family:"Bodoni Moda",serif;font-size:20px;margin-top:8px;font-weight:600}
+.drop .d{color:var(--muted);font-size:13px;margin-top:6px}
+.drop .file{margin-top:12px;font-size:13px;color:var(--olive);font-weight:600;display:none;word-break:break-all}
+.drop.done .file{display:block}
+.drop .opt{position:absolute;top:16px;right:18px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.actions{margin-top:26px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+button.go{background:var(--bordeaux);color:#F7F1E6;border:none;border-radius:10px;
+  padding:14px 30px;font-family:Inter;font-size:15px;font-weight:600;cursor:pointer;transition:.16s;
+  letter-spacing:.01em}
+button.go:hover:not(:disabled){background:var(--bordeaux-deep)}
+button.go:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;
+  padding:12px 22px;font-family:Inter;font-size:14px;font-weight:600;cursor:pointer}
+button.ghost:hover{border-color:var(--gold)}
+.status{color:var(--muted);font-size:13.5px;min-height:20px}
+.status.err{color:var(--neg);font-weight:600}
+
+/* Results */
+.results{display:none;padding:32px 0 80px}
+.results.show{display:block}
+.sec{margin-top:46px}
+.sec:first-child{margin-top:0}
+.sec-h{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.sec-h h2{font-size:24px;font-weight:600}
+.sec-h .note{color:var(--muted);font-size:13px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:20px 20px 18px}
+.kpi .l{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .v{font-family:"Bodoni Moda",serif;font-size:33px;font-weight:600;margin-top:8px;line-height:1}
+.kpi .s{font-size:13px;margin-top:8px;font-weight:600}
+.kpi.big{grid-column:span 2}
+@media(max-width:820px){.kpi.big{grid-column:span 2}}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+
+/* Tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap}
+th{background:var(--bordeaux);color:#F1E7D8;font-weight:600;font-size:11.5px;letter-spacing:.03em;
+  position:sticky;top:0;text-align:right}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+tbody tr:nth-child(even){background:#F7F3EA}
+tbody tr:hover{background:#F3ECDD}
+.grp td{background:#EFE7D6;font-weight:700;color:var(--bordeaux);font-family:Inter}
+.sub td{font-weight:700;background:#F0E9DA;border-top:1px solid var(--gold-soft)}
+.tot td{font-weight:700;background:var(--bordeaux);color:#F1E7D8}
+.macro td{background:var(--bordeaux-deep);color:var(--gold-soft);font-weight:600;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+.chip.perdu{background:#F3D9D2;color:var(--c-perdu)} .chip.nouv{background:#DDE6D0;color:var(--c-nouv)}
+.chip.cro{background:#F1E2C2;color:var(--c-cro)} .chip.bai{background:#F2DECB;color:var(--c-bai)}
+.chip.sta{background:#E5E3DC;color:#5E5A50}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.fchip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 15px;
+  font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:.14s}
+.fchip:hover{border-color:var(--gold)}
+.fchip.on{background:var(--bordeaux);color:#F1E7D8;border-color:var(--bordeaux)}
+.search{margin-left:auto;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-family:Inter;
+  font-size:13.5px;min-width:210px;background:var(--card)}
+.search:focus{outline:none;border-color:var(--gold)}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:#fff}
+
+/* stock */
+.stock-grid{display:grid;grid-template-columns:1fr;gap:2px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:14px;padding:7px 0}
+@media(max-width:600px){.bar-row{grid-template-columns:110px 1fr 74px}}
+.bar-row .cn{font-weight:600;font-size:13.5px}
+.bar-row .cn small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.track{background:var(--line-soft);border-radius:6px;height:16px;overflow:hidden}
+.fill{height:100%;border-radius:6px}
+.fill.Blanc{background:var(--gold-soft)} .fill.Rouge{background:var(--bordeaux)} .fill.Rosé{background:#D08A86}
+.bar-row .qt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:13.5px}
+
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:12.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dl{background:var(--olive);color:#fff;border:none;border-radius:10px;padding:13px 26px;
+  font-family:Inter;font-size:14.5px;font-weight:600;cursor:pointer}
+.dl:hover{filter:brightness(.94)}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid var(--gold-soft);border-top-color:transparent;
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="eyebrow">Domaine · Analyse commerciale</div>
+    <h1>Abbaye de Pierredon</h1>
+    <div class="sub">Analyse clients par canal — comparaison année sur année du chiffre d'affaires HT, à partir de vos exports STAT2 et Stock.</div>
+    <div class="rule"></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Upload stage -->
+  <section class="stage" id="stage">
+    <p class="intro">Déposez l'export <strong>STAT2 VINS</strong> (CA par représentant et famille, 2 années comparées). Ajoutez si vous le souhaitez l'export <strong>Stock</strong> pour la couverture en 75 cl. Tout se calcule dans votre navigateur — aucun fichier n'est envoyé sur Internet.</p>
+    <div class="drops">
+      <label class="drop" id="drop-stat2">
+        <span class="k">Requis</span>
+        <div class="t">Export STAT2 VINS</div>
+        <div class="d">PDF « STAT 2 VINS : par représentant et par famille »</div>
+        <div class="file" id="file-stat2"></div>
+        <input type="file" accept="application/pdf,.pdf" hidden="" id="in-stat2">
+      </label>
+      <label class="drop" id="drop-stock">
+        <span class="opt">Facultatif</span>
+        <span class="k">Stock</span>
+        <div class="t">Export Stock</div>
+        <div class="d">PDF « État des stocks » — quantités 75 cl par cuvée</div>
+        <div class="file" id="file-stock"></div>
+        <input type="file" accept="application/pdf,.pdf" hidden="" id="in-stock">
+      </label>
+    </div>
+    <div class="actions">
+      <button class="go" id="btn-go" disabled="">Analyser</button>
+      <span class="status" id="status"></span>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="results" id="results">
+
+    <div class="sec">
+      <div class="sec-h"><h2>Vue d'ensemble</h2><span class="note" id="period-note"></span></div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>Synthèse par canal</h2><span class="note">Nombre de clients et CA par catégorie · seuil de variation ±20%</span></div>
+      <div class="tw" id="synth-wrap"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>Clients</h2><span class="note" id="client-count"></span></div>
+      <div class="filters" id="filters"></div>
+      <div class="tw" id="clients-wrap" style="max-height:560px;overflow-y:auto"></div>
+    </div>
+
+    <div class="sec" id="stock-sec" style="display:none">
+      <div class="sec-h"><h2>Stock disponible 75 cl</h2><span class="note">Colonne « Quantité disponible » par cuvée</span></div>
+      <div class="stock-grid" id="stock-grid"></div>
+    </div>
+
+  <div class="actions" style="margin-top: 34px;"><button class="dl" style="display: none;">Télécharger l'analyse Excel</button><button class="ghost" style="display: none;">Analyser d'autres fichiers</button></div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span id="foot-left">Prêt.</span>
+    <span>Traitement 100 % local · aucune donnée transmise</span>
+  </div>
+</footer>
+
+<script type="module">
+import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs";
+
+/* ================= Parseurs (portés du moteur validé) ================= */
+const FAMILIES=['A-Cavistes','B-Hotels-Restaurants','C-Distributeurs','D-Importateur','E-Societes','F-Agents','G-Famille/Amis/Personnel','H-Particuliers'];
+const SKIP=['Edition du','Page','STAT 2','par famille','sur la période','Du 01/01','Delta','Mt HT','MT HT'];
+const NUM=/^-?\d[\d\u00a0 ]*(?:,\d+)?$/;
+const toNum=t=>{const v=parseFloat(t.replace(/[\u00a0 ]/g,'').replace(',','.'));return isNaN(v)?null:v;};
+const isSubseq=(sub,s)=>{let i=0;for(const ch of s){if(ch===sub[i])i++;if(i===sub.length)return true;}return false;};
+const isTotal=l=>{const L=[...l.toUpperCase()].filter(c=>/[A-Z]/.test(c)).slice(0,12).join('');return isSubseq('TOTAL',L);};
+
+function pageLines(items){
+  const its=items.filter(i=>i.str.trim()!=='').map(i=>({s:i.str,x:i.x,y:i.y}));
+  its.sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];let cur=null;
+  for(const it of its){ if(cur&&Math.abs(it.y-cur.y)<3)cur.toks.push(it); else{cur={y:it.y,toks:[it]};lines.push(cur);} }
+  return lines.map(l=>({x0:l.toks[0].x, toks:l.toks.sort((a,b)=>a.x-b.x).map(t=>t.s)}));
+}
+function parseStat2(pages){
+  const rows=[];let rep=null,fam=null;
+  for(const items of pages){
+    for(const {toks} of pageLines(items)){
+      if(!toks.length)continue;
+      const text=toks.join(' ').trim();
+      if(SKIP.some(p=>text.startsWith(p)))continue;
+      let n=0;for(let k=toks.length-1;k>=0;k--){if(NUM.test(toks[k]))n++;else break;}
+      if(n<12){ if(FAMILIES.includes(text))fam=text; else if(text){rep=text;fam=null;} continue; }
+      const vals=toks.slice(-12).map(toNum);
+      const label=toks.slice(0,-12).join(' ').trim();
+      if(isTotal(label)||!label)continue;
+      rows.push({rep,fam,client:label,ca25:Math.round(vals[0]*100)/100,ca26:Math.round(vals[5]*100)/100,btes26:vals[6],nbcdes26:vals[8]});
+    }
+  }
+  return rows;
+}
+const CONS=new Set(['Caveau','Caveau Pro.','Site/Mail','Pas de représentant']);
+const CAT_KEYS={'Non renouvelé':'perdu','Nouveau':'nouv','En croissance >20%':'cro','En baisse >20%':'bai','Stable (±20%)':'sta'};
+function analyse(rows){
+  rows=rows.filter(r=>!isTotal(r.client));
+  const g={};for(const r of rows){(g[r.client]=g[r.client]||[]).push(r);}
+  const clients=[];
+  for(const name in g){
+    const apps=g[name];
+    const ca25=Math.round(apps.reduce((s,a)=>s+a.ca25,0)*100)/100;
+    const ca26=Math.round(apps.reduce((s,a)=>s+a.ca26,0)*100)/100;
+    const pos=apps.filter(a=>a.ca26>0);
+    const pool=pos.length?pos:apps, keyf=pos.length?'ca26':'ca25';
+    const t=pool.reduce((m,a)=>a[keyf]>m[keyf]?a:m,pool[0]);
+    let note='';if(apps.length>1){const o=[...new Set(apps.map(a=>a.rep).filter(x=>x!==t.rep))].sort();note='consolidé (ex-'+o.join(', ')+')';}
+    const macro=CONS.has(t.rep)?'CONSOMMATEURS':(t.rep==='Export'?'EXPORT':'PRO');
+    let cat;
+    if(ca25>0&&ca26<=0)cat='Non renouvelé';
+    else if(ca25<=0&&ca26>0)cat='Nouveau';
+    else if(ca25>0&&ca26>0){const d=(ca26-ca25)/ca25;cat=d>0.2?'En croissance >20%':(d<-0.2?'En baisse >20%':'Stable (±20%)');}
+    else cat='Inactif';
+    clients.push({canal:t.rep,fam:t.fam,client:name,ca25,ca26,note,macro,cat});
+  }
+  return clients.filter(c=>c.cat!=='Inactif');
+}
+const CUVEES=['DONNA ROSA','ESTRAVAGANZA','INITIUM','LUNA PLENA','NATURALIS','PRIMA LUCE','ULTIMA LAUDE','VESPRO'];
+const FMTS=['EN 75 CL','Magnum','Jéroboam','Impériale','EN 12 L','VRAC','Vrac'];
+const COLORS={'BLANC':'Blanc','ROUGE':'Rouge','ROSÉ':'Rosé','ROSE':'Rosé'};
+function parseStock(pages){
+  const stock={};let color=null,fmt=null;
+  for(const items of pages){
+    for(const {x0,toks} of pageLines(items)){
+      const text=toks.join(' ').trim();
+      const first=text.split(' (en')[0].trim();
+      if(x0>282&&COLORS[first.toUpperCase()]){color=COLORS[first.toUpperCase()];continue;}
+      if(x0>255&&FMTS.some(f=>first.startsWith(f))&&!text.includes('(en qté)')){fmt=first.startsWith('EN 75 CL')?'EN 75 CL':'autre';continue;}
+      if(text.includes('(en qté)')){
+        const cuv=CUVEES.find(c=>text.startsWith(c));
+        if(cuv&&fmt==='EN 75 CL'&&color){
+          const nums=toks.filter(t=>NUM.test(t)).map(toNum);
+          if(nums.length>=4&&!(cuv in stock))stock[cuv]={color,dispo:nums[3]};
+        }
+      }
+    }
+  }
+  return stock;
+}
+async function pdfToPages(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const doc=await pdfjsLib.getDocument({data:buf}).promise;
+  const pages=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const tc=await (await doc.getPage(p)).getTextContent();
+    pages.push(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5]})));
+  }
+  return pages;
+}
+
+/* ================= Synthèse ================= */
+const PRO_ORDER=['Alpilles direct','Les Agapes (Alpilles)','Les Agapes (Alpilles) **','Arom Vins','Le Casier à vins','Les Agapes (Hors Alpilles)','Terroirs et vins nobles','La Carafe Bleue (13)','Promo','Clients en Direct','Clients en Direct 06','Clients en Direct 13','Clients en Direct 84'];
+const CONS_ORDER=['Caveau','Caveau Pro.','Site/Mail','Pas de représentant'];
+const EXP_ORDER=['Export'];
+function chanStats(clients,canal){
+  const s={perduN:0,perduCA:0,nouvN:0,nouvCA:0,croN:0,croCA:0,baiN:0,baiCA:0,staN:0,staCA:0,actifs:0,ca26:0,ca25:0};
+  for(const c of clients){ if(c.canal!==canal)continue;
+    s.ca25+=c.ca25;s.ca26+=c.ca26; if(c.ca26>0)s.actifs++;
+    if(c.cat==='Non renouvelé'){s.perduN++;s.perduCA+=c.ca25;}
+    else if(c.cat==='Nouveau'){s.nouvN++;s.nouvCA+=c.ca26;}
+    else if(c.cat==='En croissance >20%'){s.croN++;s.croCA+=c.ca26;}
+    else if(c.cat==='En baisse >20%'){s.baiN++;s.baiCA+=c.ca26;}
+    else if(c.cat==='Stable (±20%)'){s.staN++;s.staCA+=c.ca26;}
+  }
+  s.delta=s.ca26-s.ca25;return s;
+}
+const addS=(a,b)=>{const r={};for(const k in a)r[k]=a[k]+b[k];return r;};
+const zeroS=()=>({perduN:0,perduCA:0,nouvN:0,nouvCA:0,croN:0,croCA:0,baiN:0,baiCA:0,staN:0,staCA:0,actifs:0,ca26:0,ca25:0,delta:0});
+
+/* ================= Formatage ================= */
+const eur=v=>Math.round(v).toLocaleString('fr-FR')+' €';
+const eur0=v=>!v?'—':Math.round(v).toLocaleString('fr-FR')+' €';
+const int0=v=>!v?'—':v.toLocaleString('fr-FR');
+const pct=v=>(v>=0?'+':'')+Math.round(v*100)+' %';
+const sign=v=>v>=0?'pos':'neg';
+
+/* ================= État ================= */
+let files={stat2:null,stock:null};
+let DATA=null;
+
+/* ================= UI upload ================= */
+function bindDrop(dropId,inId,key,label){
+  const drop=document.getElementById(dropId), input=document.getElementById(inId), fileEl=document.getElementById('file-'+key);
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');
+    const f=e.dataTransfer.files[0]; if(f)setFile(f,key,drop,fileEl); });
+  input.addEventListener('change',e=>{const f=e.target.files[0]; if(f)setFile(f,key,drop,fileEl);});
+}
+function setFile(f,key,drop,fileEl){
+  if(f.type!=='application/pdf'&&!f.name.toLowerCase().endsWith('.pdf')){ setStatus('Ce fichier n\'est pas un PDF.',true); return; }
+  files[key]=f; drop.classList.add('done'); fileEl.textContent='✓ '+f.name;
+  document.getElementById('btn-go').disabled=!files.stat2;
+  setStatus('');
+}
+function setStatus(msg,err){const s=document.getElementById('status');s.textContent=msg;s.classList.toggle('err',!!err);}
+bindDrop('drop-stat2','in-stat2','stat2');
+bindDrop('drop-stock','in-stock','stock');
+
+document.getElementById('btn-go').addEventListener('click',run);
+
+async function run(){
+  const btn=document.getElementById('btn-go'); btn.disabled=true;
+  try{
+    setStatus('Lecture du STAT2…'); document.getElementById('foot-left').innerHTML='<span class="spin"></span>Analyse en cours';
+    const pages=await pdfToPages(files.stat2);
+    const rows=parseStat2(pages);
+    if(rows.length<10){ throw new Error('Format non reconnu — vérifiez qu\'il s\'agit bien de l\'export « STAT2 VINS par représentant et par famille ».'); }
+    const clients=analyse(rows);
+    let stock=null;
+    if(files.stock){ setStatus('Lecture du stock…'); stock=parseStock(await pdfToPages(files.stock)); }
+    DATA={rows,clients,stock};
+    render(DATA);
+    setStatus('');
+    document.getElementById('stage').style.display='none';
+    document.getElementById('results').classList.add('show');
+    document.getElementById('foot-left').textContent=clients.length+' clients analysés';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(err){
+    setStatus(err.message||String(err),true);
+    document.getElementById('foot-left').textContent='Erreur';
+    btn.disabled=false;
+  }
+}
+
+/* ================= Rendu ================= */
+function render({clients,stock}){
+  const tot=clients.reduce((s,c)=>({ca25:s.ca25+c.ca25,ca26:s.ca26+c.ca26}),{ca25:0,ca26:0});
+  const delta=tot.ca26-tot.ca25, dpct=tot.ca25>0?delta/tot.ca25:0;
+  const actifs=clients.filter(c=>c.ca26>0).length;
+  const nouv=clients.filter(c=>c.cat==='Nouveau').length;
+  const perdu=clients.filter(c=>c.cat==='Non renouvelé').length;
+
+  document.getElementById('period-note').textContent='2025 vs 2026 · CA HT · échanges de canaux consolidés';
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi big"><div class="l">Chiffre d'affaires 2026</div><div class="v num">${eur(tot.ca26)}</div>
+      <div class="s ${sign(delta)}">${pct(dpct)} vs 2025 · ${(delta>=0?'+':'')+eur(delta)}</div></div>
+    <div class="kpi"><div class="l">CA 2025 (comparé)</div><div class="v num">${eur(tot.ca25)}</div><div class="s" style="color:var(--muted)">même période</div></div>
+    <div class="kpi"><div class="l">Clients actifs 2026</div><div class="v num">${actifs}</div><div class="s" style="color:var(--muted)">CA 2026 &gt; 0</div></div>
+    <div class="kpi"><div class="l">Nouveaux</div><div class="v num pos">${nouv}</div><div class="s pos">clients gagnés</div></div>
+    <div class="kpi"><div class="l">Non renouvelés</div><div class="v num neg">${perdu}</div><div class="s neg">clients perdus</div></div>`;
+
+  renderSynth(clients);
+  renderFilters(clients);
+  renderClients(clients);
+  renderStock(stock);
+}
+
+function synthRow(label,s,cls){
+  const cell=(v,f)=>`<td class="num">${f(v)}</td>`;
+  return `<tr class="${cls||''}"><td class="l">${label}</td>
+    ${cell(s.perduN,int0)}${cell(s.perduCA,eur0)}
+    ${cell(s.nouvN,int0)}${cell(s.nouvCA,eur0)}
+    ${cell(s.croN,int0)}${cell(s.croCA,eur0)}
+    ${cell(s.baiN,int0)}${cell(s.baiCA,eur0)}
+    ${cell(s.staN,int0)}${cell(s.staCA,eur0)}
+    ${cell(s.actifs,int0)}${cell(s.ca26,eur0)}${cell(s.ca25,eur0)}
+    <td class="num ${sign(s.delta)}">${(s.delta>=0?'+':'')+eur0(Math.abs(s.delta)).replace('—','0 €')}</td></tr>`;
+}
+function renderSynth(clients){
+  const present=new Set(clients.map(c=>c.canal));
+  let html=`<table><thead>
+    <tr><th class="l">Canal / Groupe</th>
+      <th colspan="2">Perdus</th><th colspan="2">Nouveaux</th><th colspan="2">Croissance</th>
+      <th colspan="2">Baisse</th><th colspan="2">Stables</th>
+      <th>Actifs 26</th><th>CA 2026</th><th>CA 2025</th><th>Δ</th></tr>
+    <tr><th class="l"></th>
+      ${'<th>Nb</th><th>CA</th>'.repeat(5)}<th></th><th></th><th></th><th></th></tr>
+    </thead><tbody>`;
+  const blocks=[['PRO',PRO_ORDER],['CANAUX CONSOMMATEURS',CONS_ORDER],['EXPORT',EXP_ORDER]];
+  const macroTot={};
+  for(const [mname,order] of blocks){
+    html+=`<tr class="macro"><td colspan="15">${mname}</td></tr>`;
+    let sub=zeroS();
+    for(const canal of order){ if(!present.has(canal))continue;
+      const s=chanStats(clients,canal); sub=addS(sub,s);
+      html+=synthRow(canal,s);
+    }
+    macroTot[mname]=sub;
+    html+=synthRow('Total '+(mname==='CANAUX CONSOMMATEURS'?'consommateurs':mname==='PRO'?'PRO':'Export'),sub,'sub');
+  }
+  const grand=Object.values(macroTot).reduce((a,b)=>addS(a,b),zeroS());
+  html+=synthRow('TOTAL GÉNÉRAL',grand,'tot');
+  html+='</tbody></table>';
+  document.getElementById('synth-wrap').innerHTML=html;
+}
+
+/* clients table + filters */
+let curFilter='Tous', curSort={k:'ca26',dir:-1}, curSearch='';
+const CATS=[['Tous',null],['Non renouvelés','Non renouvelé'],['Nouveaux','Nouveau'],['En croissance','En croissance >20%'],['En baisse','En baisse >20%'],['Stables','Stable (±20%)']];
+function renderFilters(clients){
+  const cnt=c=>c?clients.filter(x=>x.cat===c).length:clients.length;
+  document.getElementById('filters').innerHTML=
+    CATS.map(([lab,c])=>`<span class="fchip ${lab===curFilter?'on':''}" data-f="${lab}" data-c="${c||''}">${lab} <span class="num">${cnt(c)}</span></span>`).join('')
+    +`<input class="search" id="search" placeholder="Rechercher un client…" value="${curSearch}">`;
+  document.querySelectorAll('.fchip').forEach(el=>el.onclick=()=>{curFilter=el.dataset.f;renderFilters(clients);renderClients(clients);});
+  const se=document.getElementById('search'); se.oninput=()=>{curSearch=se.value;renderClients(clients);};
+  se.onclick=e=>e.stopPropagation();
+}
+const chipClass={'Non renouvelé':'perdu','Nouveau':'nouv','En croissance >20%':'cro','En baisse >20%':'bai','Stable (±20%)':'sta'};
+const chipLab={'Non renouvelé':'Perdu','Nouveau':'Nouveau','En croissance >20%':'Croissance','En baisse >20%':'Baisse','Stable (±20%)':'Stable'};
+function renderClients(clients){
+  const fcat=CATS.find(([l])=>l===curFilter)[1];
+  let list=clients.filter(c=>(!fcat||c.cat===fcat)&&(!curSearch||c.client.toLowerCase().includes(curSearch.toLowerCase())||c.canal.toLowerCase().includes(curSearch.toLowerCase())));
+  const {k,dir}=curSort;
+  list=list.slice().sort((a,b)=>{let x=a[k],y=b[k]; if(typeof x==='string'){x=x.toLowerCase();y=y.toLowerCase();return x<y?-dir:x>y?dir:0;} return (x-y)*dir;});
+  document.getElementById('client-count').textContent=list.length+' client'+(list.length>1?'s':'');
+  const arrow=key=>curSort.k===key?(curSort.dir<0?' ↓':' ↑'):'';
+  const H=(key,lab,cls)=>`<th class="sortable ${cls||''}" data-k="${key}">${lab}${arrow(key)}</th>`;
+  let html=`<table><thead><tr>
+    ${H('client','Client','l')}${H('canal','Canal','l')}${H('ca25','CA 2025')}${H('ca26','CA 2026')}
+    ${H('delta','Δ €')}<th>Δ %</th>${H('cat','Catégorie','l')}</tr></thead><tbody>`;
+  for(const c of list){
+    const d=c.ca26-c.ca25, dp=c.ca25>0?(c.ca26-c.ca25)/c.ca25:null;
+    html+=`<tr><td class="l" title="${c.note||''}">${c.client}</td><td class="l">${c.canal}</td>
+      <td class="num">${eur0(c.ca25)}</td><td class="num">${eur0(c.ca26)}</td>
+      <td class="num ${sign(d)}">${(d>=0?'+':'')+Math.round(d).toLocaleString('fr-FR')}</td>
+      <td class="num ${dp===null?'':sign(dp)}">${dp===null?'n/d':pct(dp)}</td>
+      <td class="l"><span class="chip ${chipClass[c.cat]}">${chipLab[c.cat]}</span></td></tr>`;
+  }
+  html+='</tbody></table>';
+  const wrap=document.getElementById('clients-wrap'); wrap.innerHTML=html;
+  wrap.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{
+    const key=th.dataset.k; if(key==='delta'){} 
+    curSort=curSort.k===key?{k:key,dir:-curSort.dir}:{k:key,dir:key==='client'||key==='canal'||key==='cat'?1:-1};
+    renderClients(clients);
+  });
+}
+
+function renderStock(stock){
+  const sec=document.getElementById('stock-sec');
+  if(!stock||!Object.keys(stock).length){sec.style.display='none';return;}
+  sec.style.display='';
+  const entries=Object.entries(stock).sort((a,b)=>b[1].dispo-a[1].dispo);
+  const max=Math.max(...entries.map(([,v])=>v.dispo));
+  document.getElementById('stock-grid').innerHTML=entries.map(([cu,v])=>`
+    <div class="bar-row">
+      <div class="cn">${cu.charAt(0)+cu.slice(1).toLowerCase()}<small>${v.color}</small></div>
+      <div class="track"><div class="fill ${v.color}" style="width:${Math.max(2,v.dispo/max*100)}%"></div></div>
+      <div class="qt">${v.dispo.toLocaleString('fr-FR')}</div>
+    </div>`).join('')
+    +`<div class="bar-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:12px">
+      <div class="cn" style="font-family:'Bodoni Moda',serif">Total 75 cl</div><div></div>
+      <div class="qt">${entries.reduce((s,[,v])=>s+v.dispo,0).toLocaleString('fr-FR')}</div></div>`;
+}
+
+/* ================= Export Excel ================= */
+function exportExcel(){
+  const {clients,stock}=DATA;
+  const wb=XLSX.utils.book_new();
+  const mo={PRO:0,CONSOMMATEURS:1,EXPORT:2};
+  // Synthèse
+  const present=new Set(clients.map(c=>c.canal));
+  const sh=[['Abbaye de Pierredon — Synthèse clients & CA par canal'],
+    ['2025 vs 2026 · CA HT · seuil ±20% · échanges de canaux consolidés'],[],
+    ['Canal / Groupe','Perdus Nb','Perdus CA','Nouveaux Nb','Nouveaux CA','Croissance Nb','Croissance CA','Baisse Nb','Baisse CA','Stables Nb','Stables CA','Actifs 2026','CA 2026','CA 2025','Δ €']];
+  const line=(lab,s)=>[lab,s.perduN,r2(s.perduCA),s.nouvN,r2(s.nouvCA),s.croN,r2(s.croCA),s.baiN,r2(s.baiCA),s.staN,r2(s.staCA),s.actifs,r2(s.ca26),r2(s.ca25),r2(s.delta)];
+  const macroTot={};
+  for(const [mname,order] of [['PRO',PRO_ORDER],['CANAUX CONSOMMATEURS',CONS_ORDER],['EXPORT',EXP_ORDER]]){
+    sh.push([mname]); let sub=zeroS();
+    for(const canal of order){ if(!present.has(canal))continue; const s=chanStats(clients,canal); sub=addS(sub,s); sh.push(line(canal,s)); }
+    macroTot[mname]=sub; sh.push(line('Total '+mname,sub));
+  }
+  const grand=Object.values(macroTot).reduce((a,b)=>addS(a,b),zeroS());
+  sh.push(line('TOTAL GÉNÉRAL',grand));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sh),'Synthèse');
+  // Données complètes
+  const sorted=clients.slice().sort((a,b)=>mo[a.macro]-mo[b.macro]||a.canal.localeCompare(b.canal)||b.ca26-a.ca26);
+  const dc=[['Macro','Canal','Famille','Client','CA HT 2025','CA HT 2026','Δ €','Δ %','Catégorie','Notes']];
+  for(const c of sorted){const d=c.ca26-c.ca25;dc.push([c.macro,c.canal,c.fam,c.client,r2(c.ca25),r2(c.ca26),r2(d),c.ca25>0?r2((c.ca26-c.ca25)/c.ca25):'n/d',c.cat,c.note]);}
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dc),'Données complètes');
+  // catégories
+  const catSheets=[['Non renouvelés','Non renouvelé','ca25'],['Nouveaux','Nouveau','ca26'],['En croissance +20%','En croissance >20%','ca26'],['En baisse -20%','En baisse >20%','ca26'],['Stables','Stable (±20%)','ca26']];
+  for(const [title,cat,sk] of catSheets){
+    const sub=clients.filter(c=>c.cat===cat).sort((a,b)=>b[sk]-a[sk]);
+    const aoa=[['Macro','Canal','Famille','Client','CA HT 2025','CA HT 2026','Δ €','Δ %']];
+    for(const c of sub){const d=c.ca26-c.ca25;aoa.push([c.macro,c.canal,c.fam,c.client,r2(c.ca25),r2(c.ca26),r2(d),c.ca25>0?r2((c.ca26-c.ca25)/c.ca25):'n/d']);}
+    aoa.push(['','','','TOTAL',r2(sub.reduce((s,c)=>s+c.ca25,0)),r2(sub.reduce((s,c)=>s+c.ca26,0)),'','']);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),title);
+  }
+  // stock
+  if(stock&&Object.keys(stock).length){
+    const st=[['Stock disponible 75 cl par cuvée'],['Colonne « Quantité disponible » · EN 75 CL'],[],['Cuvée','Couleur','Stock 75 cl dispo. (btes)']];
+    for(const [cu,v] of Object.entries(stock).sort())st.push([cu.charAt(0)+cu.slice(1).toLowerCase(),v.color,v.dispo]);
+    st.push(['TOTAL','',Object.values(stock).reduce((s,v)=>s+v.dispo,0)]);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(st),'Stock 75 cl');
+  }
+  XLSX.writeFile(wb,'Analyse_clients_Abbaye_de_Pierredon.xlsx');
+}
+const r2=v=>typeof v==='number'?Math.round(v*100)/100:v;
+
+/* bouton export injecté dans le footer une fois les résultats prêts */
+const dlBtn=document.createElement('button'); dlBtn.className='dl'; dlBtn.textContent='Télécharger l\'analyse Excel';
+dlBtn.style.display='none'; dlBtn.onclick=exportExcel;
+const resetBtn=document.createElement('button'); resetBtn.className='ghost'; resetBtn.textContent='Analyser d\'autres fichiers';
+resetBtn.style.display='none'; resetBtn.onclick=()=>location.reload();
+const bar=document.createElement('div'); bar.className='actions'; bar.style.marginTop='34px';
+bar.appendChild(dlBtn); bar.appendChild(resetBtn);
+document.getElementById('results').appendChild(bar);
+const _render=render; render=function(d){_render(d);dlBtn.style.display='';resetBtn.style.display='';};
+</script>
+
+
+</body></html>
